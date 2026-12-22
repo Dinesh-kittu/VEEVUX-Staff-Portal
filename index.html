@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a3bb5"><link rel="apple-touch-icon" href="icon-180.png">
+<title>VEEVUX Corporate Login</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet"><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"></head><body>
+<div id="toast" hidden></div>
+<div class="login"><main>
+ <div class="brand"><img id="logo" src="logo.svg" alt="VEEVUX Digital Ventures Pvt Ltd">
+  <h1>Welcome to <span class="gt">VEEVUX</span></h1><p>Empowering Our People. Driving Innovation.</p><hr></div>
+ <div class="card">
+  <div class="tabs"><button id="ts" class="on" onclick="tab('staff')">👥 Staff Login</button><button id="ta" onclick="tab('admin')">🛡️ Admin Login</button></div>
+  <h2 id="h">Staff Login</h2><p class="sub">Access your account to continue</p>
+  <div id="f1"><input id="em" type="email" placeholder="✉️  Email Address"><input id="pw" type="password" placeholder="🔒  Password">
+   <div class="row" style="margin-bottom:14px"><label><input type="checkbox" style="width:auto;margin:0 6px 0 0">Remember Me</label><a href="#" onclick="alert('Contact admin to reset your password.')">Forgot Password?</a></div>
+   <button class="btn" onclick="login()">Login</button></div>
+  <div id="f2" hidden><p class="sub" id="ptxt">🔐 Your 6-digit verification code was shown in the popup message at the top. Enter it below.</p>
+   <input id="code" maxlength="6" inputmode="numeric" placeholder="000000" style="text-align:center;letter-spacing:8px;font-size:22px"><button class="btn" onclick="verify()">Verify & Login</button></div>
+  <p class="err" id="err"></p>
+  <div class="info">✅ Please use your official VEEVUX email ID and password to login.<br><small>Staff email and password are given by the admin.</small></div>
+ </div></main>
+ <div class="foot"><span>© 2026 VEEVUX Digital Ventures Pvt Ltd. All rights reserved.</span><span><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Contact Us</a></span></div></div>
+<script src="app.js"></script><script>
+let role='staff',tid;
+function tab(r){role=r;ts.className=r=='staff'?'on':'';ta.className=r=='admin'?'on':'';h.textContent=(r=='staff'?'Staff':'Admin')+' Login';f1.hidden=false;f2.hidden=true;err.textContent=''}
+async function login(){try{const j=await api('/api/login','POST',{role,email:em.value,password:pw.value});
+ if(j.otp){tid=j.tid;f1.hidden=true;f2.hidden=false;showCode(j.code);return}done(j)}catch(e){err.textContent=e.message}}
+function showCode(c){const t=document.getElementById('toast');t.innerHTML='🔐 VEEVUX Admin verification code: <b>'+c+'</b><small>Valid for 5 minutes</small>';t.hidden=false;
+ setTimeout(()=>alert('VEEVUX Admin verification code: '+c+'\n\nValid for 5 minutes.'),150)}
+async function verify(){try{done(await api('/api/verify','POST',{tid,code:code.value}))}catch(e){err.textContent=e.message}}
+function done(j){sessionStorage.setItem('t',j.token);sessionStorage.setItem('r',j.role);sessionStorage.setItem('n',j.name);location=j.role=='admin'?'admin.html':'staff.html'}
+</script></body></html>

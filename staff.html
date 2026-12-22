@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a3bb5"><link rel="apple-touch-icon" href="icon-180.png"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"><title>VEEVUX Staff</title></head><body class="appbody">
+<header class="top"><span class="lg"><img src="logo.svg" alt="VEEVUX"></span><span class="who" id="who"></span><button onclick="logout()">Logout</button></header>
+<main class="app">
+<section class="pane" id="today">
+ <div class="stats"><div class="st"><small>⏱ Worked</small><b id="sw">--</b></div><div class="st"><small>☕ Break</small><b id="sb">--</b></div><div class="st"><small>🍽 Lunch</small><b id="sl">--</b></div></div>
+ <div class="panel"><p id="stat" class="statline"></p><button class="btn big" id="main"></button>
+  <div class="inline2"><button class="btn ghost" id="alt" hidden></button><button class="btn ghost" id="endb">Day End</button></div><p class="err" id="err"></p></div>
+ <div class="panel"><h3>Today</h3><div id="log"></div></div>
+ <div class="panel"><h3>Last 7 days</h3><div class="scroll" id="hist"></div></div>
+</section>
+<section class="pane" id="leave" hidden><div class="panel"><h3>Leave / Report to Admin</h3><textarea id="lm" rows="4" placeholder="Write your leave message…"></textarea>
+ <button class="btn" onclick="leave()">Send to Admin</button><div class="scroll" id="ll"></div></div></section>
+<section class="pane" id="ot" hidden><div class="panel"><h3>OT (you can change anytime)</h3>
+ <div class="inline"><input type="date" id="od"><input type="time" id="os"><input type="time" id="oe"></div><br><button class="btn" onclick="addOT()">Add OT</button><div class="scroll" id="ol"></div></div></section>
+<section class="pane" id="proj" hidden><div class="panel"><h3>My Projects (max 10)</h3><div id="pl"></div><button class="btn ghost" onclick="addP()">+ Add project</button></div></section>
+<section class="pane" id="notes" hidden><div class="panel"><h3>📝 Notes from Admin</h3><div id="nl"></div></div></section>
+</main>
+<nav class="bnav" id="bn"><button data-p="today" class="on" onclick="tab('today')"><i>🕒</i>Today</button><button data-p="leave" onclick="tab('leave')"><i>✉️</i>Leave</button><button data-p="ot" onclick="tab('ot')"><i>🌙</i>OT</button><button data-p="proj" onclick="tab('proj')"><i>📁</i>Projects</button><button data-p="notes" onclick="tab('notes')"><i>📝</i>Notes</button></nav>
+<script src="app.js"></script><script>
+guard('staff');who.textContent=sessionStorage.getItem('n');
+let S;
+function tab(p){document.querySelectorAll('.pane').forEach(x=>x.hidden=x.id!=p);document.querySelectorAll('#bn button').forEach(b=>b.classList.toggle('on',b.dataset.p==p));if(p=='notes')notesHTML().then(h=>nl.innerHTML=h);scrollTo(0,0)}
+async function act(a,k){err.textContent='';try{await api('/api/punch','POST',{action:a,kind:k});await tick()}catch(e){err.textContent=e.message}}
+function renderToday(){const t=S.today.sum,on=!!t.in,ld=t.used.includes('lunch');
+ sw.textContent=on?fm(t.workMin):'--';sb.textContent=on?fm(t.break):'--';sl.textContent=on?fm(t.lunch):'--';
+ main.hidden=false;alt.hidden=true;endb.hidden=t.status=='none'||t.status=='ended';
+ if(S.holiday){stat.textContent='Holiday - no entry today';main.hidden=true;endb.hidden=true}
+ else if(t.status=='none'){stat.textContent='Not started yet';main.textContent='Morning Entry';main.onclick=()=>act('in')}
+ else if(t.status=='working'){stat.textContent='Working since '+ft(t.in)+(t.breaks?'  ·  '+t.breaks+' break'+(t.breaks>1?'s':''):'');main.textContent='☕ Take a Break';main.onclick=()=>act('start','break');
+  if(!ld){alt.hidden=false;alt.textContent='🍽 Lunch';alt.onclick=()=>act('start','lunch')}}
+ else if(t.status=='break'){const L=t.cur=='lunch'?'Lunch':'Break';stat.textContent=L+' since '+ft(t.curAt);main.textContent="✔ I'm back (close "+L+")";main.onclick=()=>act('back');
+  if(t.cur=='break'&&!ld){alt.hidden=false;alt.textContent='🍽 Start Lunch';alt.onclick=()=>act('start','lunch')}}
+ else{stat.textContent='Day ended at '+ft(t.out)+(t.auto?' (auto-closed)':'')+' ✔';main.hidden=true}
+ endb.onclick=()=>confirm(ld?'End your day now?':'You have not taken lunch today. End your day anyway?')&&act('end');
+ let k='';log.innerHTML=S.today.punches.map(p=>{let l;if(p.action=='in')l='Morning Entry';else if(p.action=='start'){k=p.kind=='lunch'?'Lunch':'Break';l=k+' Out'}else if(p.action=='back')l=k+' In';else l='Day End';
+  return '<div class="lrow"><span>'+l+'</span><b>'+ft(p.ts)+'</b></div>'}).join('')||'<p class="mut">No entries yet</p>';
+ hist.innerHTML=S.history.length?'<table><tr><th>Date</th><th>In</th><th>Out</th><th>Work</th><th>Break</th><th>Lunch</th></tr>'+S.history.map(h=>'<tr><td>'+h.date.slice(5)+'</td><td>'+ft(h.sum.in)+'</td><td>'+ft(h.sum.out)+'</td><td>'+fm(h.sum.workMin)+'</td><td>'+fm(h.sum.break)+'</td><td>'+fm(h.sum.lunch)+'</td></tr>').join('')+'</table>':'<p class="mut">No history yet</p>'}
+function renderLists(){
+ ll.innerHTML=S.leaves.length?'<table><tr><th>Date</th><th>Message</th></tr>'+S.leaves.map(l=>'<tr><td>'+l.date+'</td><td>'+esc(l.message)+'</td></tr>').join('')+'</table>':'';
+ ol.innerHTML=S.ot.length?'<table><tr><th>Date</th><th>Start</th><th>End</th><th></th></tr>'+S.ot.map(o=>'<tr><td>'+o.date+'</td><td>'+o.start+'</td><td>'+o.end+'</td><td><button class="btn sm red" onclick="delOT(\''+o.id+'\')">✕</button></td></tr>').join('')+'</table>':'';
+ pl.innerHTML=S.projects.map(pRow).join('')}
+const pRow=p=>'<div class="prow" data-id="'+(p.id||'')+'"><input placeholder="Project name" value="'+esc(p.name)+'"><select>'+['Not Started','In Progress','On Hold','Completed'].map(s=>'<option '+(p.status==s?'selected':'')+'>'+s+'</option>').join('')+'</select><textarea rows="2" placeholder="Report: what you did so far">'+esc(p.report)+'</textarea><button class="btn sm" onclick="saveP(this)">Save</button></div>';
+const addP=()=>{if(pl.children.length>=10)return alert('Max 10');pl.insertAdjacentHTML('beforeend',pRow({}))};
+async function saveP(b){const r=b.parentElement,[n,s,rep]=r.querySelectorAll('input,select,textarea');try{await api('/api/projects','POST',{pid:r.dataset.id,name:n.value,status:s.value,report:rep.value});await load();alert('Saved')}catch(e){alert(e.message)}}
+async function leave(){try{await api('/api/leave','POST',{message:lm.value});lm.value='';load()}catch(e){alert(e.message)}}
+async function addOT(){try{await api('/api/ot','POST',{date:od.value,start:os.value,end:oe.value});load()}catch(e){alert(e.message)}}
+async function delOT(i){await api('/api/ot/'+i,'DELETE');load()}
+async function tick(){S=await api('/api/state');renderToday()}
+async function load(){S=await api('/api/state');renderToday();renderLists()}
+load();setInterval(tick,30000);document.addEventListener('visibilitychange',()=>!document.hidden&&tick());
+</script></body></html>

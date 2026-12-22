@@ -1,0 +1,85 @@
+{
+ "users": [
+  {
+   "email": "admin1@vux.in",
+   "name": "Admin One",
+   "role": "admin",
+   "hash": "$2a$10$i3zQpCnJL.P1ysnCP7u2M.vckDQTvis8MKvkYnbgLhs9H3Q4be9iW"
+  },
+  {
+   "email": "admin2@vux.in",
+   "name": "Admin Two",
+   "role": "admin",
+   "hash": "$2a$10$kUVN7hpMmlF/BayrgL0oC.wNfV8laMZSbW53HxxuiuCeKI/f8G4ui"
+  },
+  {
+   "email": "staff1@gmail.com",
+   "name": "Staff 1",
+   "role": "staff",
+   "hash": "$2a$10$bJtCPjn6i02CAyBnRh94GOAVLNP3dqsO1gvVkIsOcgVNv49jeBoGO"
+  },
+  {
+   "email": "staff2@gmail.com",
+   "name": "Staff 2",
+   "role": "staff",
+   "hash": "$2a$10$FvJf5KNOzHceI6Q/16LZ0uD/XRQcOZytn9o2b8S5EJZXUGgbLzyR2"
+  },
+  {
+   "email": "staff3@gmail.com",
+   "name": "Staff 3",
+   "role": "staff",
+   "hash": "$2a$10$o4/minVXgd3AJsPgvpwbX.QjqBBc84xm0qX//h3ndLqYlcxVdiy4S"
+  },
+  {
+   "email": "staff4@gmail.com",
+   "name": "Staff 4",
+   "role": "staff",
+   "hash": "$2a$10$2ee8MMGqX3/DVKVIpjF08O8dc2ttKFWlQ6cy10pdU45RxuyDi4qVO"
+  },
+  {
+   "email": "staff5@gmail.com",
+   "name": "Staff 5",
+   "role": "staff",
+   "hash": "$2a$10$A9rIy0Un82l8XzF1.rP2zOxF/U7lFUmECms6H20IGFL2RzjG6V.Jq"
+  },
+  {
+   "email": "staff6@gmail.com",
+   "name": "Staff 6",
+   "role": "staff",
+   "hash": "$2a$10$rw8WXzN83qKV14YJVslqTe360TmNMDHuAofIdByt7klVHeOLxx1GG"
+  },
+  {
+   "email": "staff7@gmail.com",
+   "name": "Staff 7",
+   "role": "staff",
+   "hash": "$2a$10$ixTuZPDhgxL2//joNfAoe.UkXYrvtKtCtZnSYJZTQWH26bn54dfZa"
+  },
+  {
+   "email": "staff8@gmail.com",
+   "name": "Staff 8",
+   "role": "staff",
+   "hash": "$2a$10$azT4USi/ZdMuwa5HhS//hexrOUFN7wTzPDCQziarY1UwbMtqrYQj2"
+  },
+  {
+   "email": "staff9@gmail.com",
+   "name": "Staff 9",
+   "role": "staff",
+   "hash": "$2a$10$Eos9dGC0EBhP60ZRE5eevOFGhLwwPEJjhG4wmtD7ngfb79aaA0WpO"
+  },
+  {
+   "email": "staff10@gmail.com",
+   "name": "Staff 10",
+   "role": "staff",
+   "hash": "$2a$10$DEOXPkTsz.lShdGe/V3opuQ3Wbf8KYm3nXn0ZzPMexl7KiOEHRJRG"
+  }
+ ],
+ "punches": [],
+ "leaves": [],
+ "ot": [],
+ "projects": [],
+ "notes": [],
+ "settings": {
+  "weekendOff": true,
+  "autoClose": "18:00"
+ }
+}

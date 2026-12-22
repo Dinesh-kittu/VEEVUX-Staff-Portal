@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a3bb5"><link rel="apple-touch-icon" href="icon-180.png"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css"><title>VEEVUX Admin</title></head><body class="appbody">
+<header class="top"><span class="lg"><img src="logo.svg" alt="VEEVUX"></span><span class="who">Admin</span><button onclick="logout()">Logout</button></header>
+<main class="app"><div class="nav" id="nav"></div><div id="v"></div></main>
+<script src="app.js"></script><script>
+guard('admin');let D,tab='Attendance',AD=new Date().toLocaleDateString('en-CA');
+const tabs=['Attendance','Leave & OT','Projects','Staff','Notes','Settings'];
+const tb=(h,rows)=>'<div class="scroll"><table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+(rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+h.length+'">—</td></tr>')+'</table></div>';
+const dur=(u,m)=>u?fm(m):'-';
+const stl=s=>({none:'Not in',working:'Working',break:'On '+(s.cur=='lunch'?'Lunch':'Break'),ended:s.auto?'Done (auto)':'Done'}[s.status]);
+function shift(n){const d=new Date(AD+'T12:00:00');d.setDate(d.getDate()+n);AD=d.toLocaleDateString('en-CA');load()}
+async function load(){D=await api('/api/admin/overview');
+ nav.innerHTML=tabs.map(t=>'<button class="'+(t==tab?'on':'')+'" onclick="tab=\''+t+'\';load()">'+t+'</button>').join('');
+ if(tab=='Attendance'){const A=await api('/api/admin/attendance?date='+AD);
+  v.innerHTML='<div class="panel"><div class="inline"><h3 style="flex:2;margin:0">Attendance</h3><button class="btn sm ghost" onclick="shift(-1)">◀</button><input type="date" value="'+AD+'" onchange="AD=this.value;load()"><button class="btn sm ghost" onclick="shift(1)">▶</button></div><br>'+
+  tb(['Name','In','Breaks','Lunch','Out','Worked','Status'],A.map(r=>{const s=r.sum,u=s.in;return[esc(r.name),ft(s.in),u?(s.breaks+'× '+fm(s.break)):'-',dur(u,s.lunch),ft(s.out),'<b>'+(u?fm(s.workMin):'-')+'</b>',stl(s)]}))+'</div>'}
+ if(tab=='Leave & OT')v.innerHTML='<div class="panel"><h3>Leave Reports</h3>'+tb(['Date','Staff','Message'],D.leaves.slice().reverse().map(l=>[l.date,esc(l.email),esc(l.message)]))+'</div><div class="panel"><h3>OT Entries</h3>'+tb(['Date','Staff','Start','End'],D.ot.slice().reverse().map(o=>[o.date,esc(o.email),o.start,o.end]))+'</div>';
+ if(tab=='Projects')v.innerHTML='<div class="panel"><h3>Project Reports</h3><p class="mut">Remove a project when it is finished. Staff are not told and still see their own copy. If staff update it later, it comes back here.</p>'+
+  tb(['Staff','Project','Status','Report','Updated',''],D.projects.map(p=>[esc(p.email),esc(p.name),esc(p.status),esc(p.report),p.updated,'<button class="btn sm red" onclick="delP(\''+p.id+'\')">Remove</button>']))+'</div>';
+ if(tab=='Staff')v.innerHTML='<div class="panel"><h3>Add Staff</h3><div class="inline"><input id="sn" placeholder="Name"><input id="se" type="email" placeholder="Email"><input id="sp" placeholder="Password (min 6)"></div><br><button class="btn" onclick="addS()">Add</button><p class="err" id="err"></p></div>'+
+  '<div class="panel"><h3>Staff ('+D.staff.length+') - change name or password</h3><div class="scroll"><table><tr><th>Name</th><th>Email</th><th>New password</th><th></th></tr>'+
+  D.staff.map(s=>'<tr><td><input value="'+esc(s.name)+'"></td><td>'+esc(s.email)+'</td><td><input placeholder="no change"></td><td style="white-space:nowrap"><button class="btn sm" onclick="saveS(this,\''+esc(s.email)+'\')">Save</button> <button class="btn sm red" onclick="delS(\''+esc(s.email)+'\')">✕</button></td></tr>').join('')+'</table></div></div>';
+ if(tab=='Notes')v.innerHTML='<div class="panel"><h3>📝 Upload Note</h3><div class="inline"><input id="nt" placeholder="Title"><input id="nf" type="file"></div><br><button class="btn" onclick="upN()">Upload</button></div><div class="panel"><h3>Uploaded Notes</h3>'+await notesHTML(true)+'</div>';
+ if(tab=='Settings')v.innerHTML='<div class="panel"><h3>Change my password</h3><input id="cp" type="password" placeholder="Current password"><input id="np" type="password" placeholder="New password (min 8)"><button class="btn" onclick="chg()">Change password</button><p class="err" id="err"></p></div>'+
+  '<div class="panel"><h3>Evening auto-close</h3><div class="inline"><input type="time" id="ac" value="'+(D.settings.autoClose||'')+'"><button class="btn sm" onclick="saveAc()">Save</button></div><p class="mut">Every day closes automatically at this time. Staff cannot make entries after it. Leave empty to turn off.</p></div>'+
+  '<div class="panel"><h3>Saturday / Sunday holiday</h3><label><input type="checkbox" style="width:auto" '+(D.settings.weekendOff?'checked':'')+' onchange="wk(this.checked)"> No entries on Saturday and Sunday</label></div>'+
+  '<div class="panel"><h3>Admins</h3><div class="scroll"><table><tr><th>Admin</th><th>Email</th><th>New password</th><th></th></tr>'+D.admins.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.email)+'</td><td><input placeholder="min 8"></td><td style="white-space:nowrap"><button class="btn sm" onclick="admPw(this,\''+esc(a.email)+'\')">Set</button></td></tr>').join('')+'</table></div></div>'}
+async function chg(){try{await api('/api/me/password','POST',{current:cp.value,password:np.value});alert('Password changed');cp.value=np.value=''}catch(e){err.textContent=e.message}}
+async function saveAc(){await api('/api/admin/settings','PUT',{autoClose:ac.value});alert('Saved')}
+const wk=async c=>{await api('/api/admin/settings','PUT',{weekendOff:c})};
+async function admPw(b,em){const i=b.closest('tr').querySelector('input');try{await api('/api/admin/admins/'+encodeURIComponent(em),'PUT',{password:i.value});i.value='';alert('Password set')}catch(e){alert(e.message)}}
+async function delP(i){if(confirm('Remove this project from your list? Staff will not be told.')){await api('/api/admin/projects/'+i,'DELETE');load()}}
+async function addS(){try{await api('/api/admin/staff','POST',{name:sn.value,email:se.value,password:sp.value});load()}catch(e){err.textContent=e.message}}
+async function saveS(b,em){const[n,pw]=b.closest('tr').querySelectorAll('input');try{await api('/api/admin/staff/'+encodeURIComponent(em),'PUT',{name:n.value,password:pw.value});alert('Saved');load()}catch(e){alert(e.message)}}
+async function delS(em){if(confirm('Remove '+em+'?')){await api('/api/admin/staff/'+encodeURIComponent(em),'DELETE');load()}}
+async function upN(){const f=new FormData();f.append('title',nt.value);f.append('file',nf.files[0]);try{await api('/api/admin/notes','POST',f,true);load()}catch(e){alert(e.message)}}
+async function delNote(i){if(confirm('Delete this note?')){await api('/api/admin/notes/'+i,'DELETE');load()}}
+load();setInterval(()=>tab=='Attendance'&&!document.hidden&&load(),60000);
+</script></body></html>

@@ -1,0 +1,66 @@
+{
+  "admins": [
+    {
+      "name": "Admin One",
+      "email": "admin1@vux.in",
+      "password": "Vux@Admin#101"
+    },
+    {
+      "name": "Admin Two",
+      "email": "admin2@vux.in",
+      "password": "Vux@Admin#102"
+    }
+  ],
+  "staff": [
+    {
+      "name": "Staff 1",
+      "email": "staff1@gmail.com",
+      "password": "Staff@101"
+    },
+    {
+      "name": "Staff 2",
+      "email": "staff2@gmail.com",
+      "password": "Staff@102"
+    },
+    {
+      "name": "Staff 3",
+      "email": "staff3@gmail.com",
+      "password": "Staff@103"
+    },
+    {
+      "name": "Staff 4",
+      "email": "staff4@gmail.com",
+      "password": "Staff@104"
+    },
+    {
+      "name": "Staff 5",
+      "email": "staff5@gmail.com",
+      "password": "Staff@105"
+    },
+    {
+      "name": "Staff 6",
+      "email": "staff6@gmail.com",
+      "password": "Staff@106"
+    },
+    {
+      "name": "Staff 7",
+      "email": "staff7@gmail.com",
+      "password": "Staff@107"
+    },
+    {
+      "name": "Staff 8",
+      "email": "staff8@gmail.com",
+      "password": "Staff@108"
+    },
+    {
+      "name": "Staff 9",
+      "email": "staff9@gmail.com",
+      "password": "Staff@109"
+    },
+    {
+      "name": "Staff 10",
+      "email": "staff10@gmail.com",
+      "password": "Staff@110"
+    }
+  ]
+}
